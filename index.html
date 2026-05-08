@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FitLog — Track your gym workouts, monitor progress, and stay consistent with a clean weekly and monthly fitness tracker.">
+  <title>FitLog — Workout Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header" id="app-header">
+    <div class="header-brand">
+      <img src="favicon.svg" alt="FitLog">
+      <span>FitLog</span>
+    </div>
+    <div class="header-nav">
+      <div class="unit-toggle" id="unit-toggle">
+        <button class="active" data-unit="kg">KG</button>
+        <button data-unit="lb">LB</button>
+      </div>
+      <div class="week-nav">
+        <button class="btn btn-icon" id="prev-week" title="Previous week">◀</button>
+        <span id="week-label">Week 19, 2026</span>
+        <button class="btn btn-icon" id="next-week" title="Next week">▶</button>
+      </div>
+      <button class="btn" id="today-btn">📅 <span class="hide-mobile">Today</span></button>
+      <button class="btn" id="monthly-btn">📊 <span class="hide-mobile">Monthly</span></button>
+      <button class="btn" id="dup-btn">📋 <span class="hide-mobile">Duplicate</span></button>
+      <button class="btn" id="export-btn">💾 <span class="hide-mobile">Export</span></button>
+    </div>
+  </header>
+
+  <!-- LAYOUT -->
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-section-title">Days</div>
+      <div class="day-tab active" data-day="0">
+        <span>Monday</span>
+        <div class="dot"></div>
+        <span class="count">0</span>
+      </div>
+      <div class="day-tab" data-day="1">
+        <span>Tuesday</span>
+        <div class="dot"></div>
+        <span class="count">0</span>
+      </div>
+      <div class="day-tab" data-day="2">
+        <span>Wednesday</span>
+        <div class="dot"></div>
+        <span class="count">0</span>
+      </div>
+      <div class="day-tab" data-day="3">
+        <span>Thursday</span>
+        <div class="dot"></div>
+        <span class="count">0</span>
+      </div>
+      <div class="day-tab" data-day="4">
+        <span>Friday</span>
+        <div class="dot"></div>
+        <span class="count">0</span>
+      </div>
+      <div class="day-tab" data-day="5">
+        <span>Saturday</span>
+        <div class="dot"></div>
+        <span class="count">0</span>
+      </div>
+      <div class="day-tab" data-day="6">
+        <span>Sunday</span>
+        <div class="dot"></div>
+        <span class="count">0</span>
+      </div>
+      <div class="sidebar-stats" id="sidebar-stats">
+        <h4>This Week</h4>
+        <div class="stat-row"><span>Workouts</span><span class="val" id="stat-workouts">0</span></div>
+        <div class="stat-row"><span>Exercises</span><span class="val" id="stat-exercises">0</span></div>
+        <div class="stat-row"><span>Total Sets</span><span class="val" id="stat-sets">0</span></div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content" id="main-content">
+      <div class="main-header" id="main-header">
+        <div>
+          <h2 id="day-title">Monday <span>Workout</span></h2>
+          <div class="date-label" id="date-label">May 5, 2026</div>
+        </div>
+        <button class="btn btn-accent add-category-trigger" id="add-category-btn">+ Add Category</button>
+      </div>
+      <div id="workout-area">
+        <!-- Categories render here -->
+      </div>
+      <div class="empty-state" id="empty-state">
+        <div class="icon">🏋️</div>
+        <h3>No workouts yet</h3>
+        <p>Click "Add Category" to start logging your workout for today.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- CATEGORY PICKER MODAL -->
+  <div class="modal-overlay" id="category-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Add Category</h2>
+        <button class="modal-close" id="cat-modal-close">✕</button>
+      </div>
+      <div class="category-grid" id="category-grid">
+        <!-- rendered by JS -->
+      </div>
+      <div style="margin-top:16px;">
+        <input type="text" class="set-input" style="width:100%" placeholder="Custom category name..." id="custom-cat-input">
+        <button class="btn btn-accent btn-sm" style="margin-top:8px;width:100%" id="custom-cat-btn">Add Custom</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONTHLY OVERVIEW MODAL -->
+  <div class="modal-overlay" id="monthly-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Monthly Overview</h2>
+        <button class="modal-close" id="month-modal-close">✕</button>
+      </div>
+      <div class="month-nav">
+        <button class="btn btn-icon" id="prev-month">◀</button>
+        <span id="month-label">May 2026</span>
+        <button class="btn btn-icon" id="next-month">▶</button>
+      </div>
+      <div class="monthly-stats-grid" id="monthly-stats"></div>
+      <div class="heatmap-grid" id="heatmap-grid"></div>
+    </div>
+  </div>
+
+  <!-- PROGRESS MODAL -->
+  <div class="modal-overlay" id="progress-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="progress-title">Progress</h2>
+        <button class="modal-close" id="prog-modal-close">✕</button>
+      </div>
+      <div class="chart-container"><canvas id="progress-chart"></canvas></div>
+      <table class="progress-table" id="progress-table">
+        <thead><tr><th>Date</th><th>Best Set</th><th>Volume</th></tr></thead>
+        <tbody id="progress-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- DUPLICATE MODAL -->
+  <div class="modal-overlay" id="dup-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Duplicate Week</h2>
+        <button class="modal-close" id="dup-modal-close">✕</button>
+      </div>
+      <p style="color:var(--text-secondary);margin-bottom:16px;">Copy the current week's routine to another week.</p>
+      <label style="font-size:0.85rem;color:var(--text-muted);display:block;margin-bottom:6px;">Target Week</label>
+      <input type="week" class="dup-week-select" id="dup-week-input">
+      <button class="btn btn-accent" style="width:100%" id="dup-confirm-btn">Duplicate Routine</button>
+    </div>
+  </div>
+
+  <!-- EXPORT/IMPORT MODAL -->
+  <div class="modal-overlay" id="export-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Data Management</h2>
+        <button class="modal-close" id="export-modal-close">✕</button>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn btn-accent" id="do-export" style="flex:1">📥 Export JSON</button>
+        <label class="btn" style="flex:1;cursor:pointer;justify-content:center" for="import-file">📤 Import JSON</label>
+        <input type="file" id="import-file" accept=".json" style="display:none">
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
